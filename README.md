@@ -8,10 +8,11 @@ A fork of [hexgrad/misaki](https://github.com/hexgrad/misaki), the G2P engine wr
 - Python 3.10 to 3.15 are accepted. From 3.13 on, the `en` extra leaves out `spacy-curated-transformers`: it holds back the version of thinc, and pip then falls on a spaCy without wheels for these Pythons. Only `trf=True` needs it.
 - `import misaki.en` no longer imports PyTorch and Transformers: the neural fallback imports them when it is created. A new extra, `en-core`, installs English without them.
 - `en.G2P` takes an optional `nlp`, a callable that cuts and tags the text in place of the spaCy model it loads otherwise.
+- The original's `uv.lock` is removed: it was made for its own name and Python versions.
 
 Everything else is the original's `main` branch, and the package is still imported as `misaki`: install this one or the original, not both. As in that branch, `G2P` with no `fallback` downloads and runs a small neural network for words outside the dictionary; release 0.9.4 gave them no phonemes.
 
-**Same phonemes.** With the eSpeak fallback, 5,013 English texts (sentences, numbers, prices, dates and 20,000 dictionary words) read in both accents give the same phonemes as misaki 0.9.4 on Python 3.10, 3.11, 3.12, 3.13, 3.14 and 3.15. For French, Spanish, Hindi, Italian and Portuguese, one sentence each was compared. Japanese, Korean, Chinese, Vietnamese and Hebrew were not tested here.
+**Same phonemes.** With the eSpeak fallback, 5,013 English texts (sentences, numbers, prices, dates and 20,000 dictionary words) read in both accents give the same phonemes as misaki 0.9.4 on Python 3.10, 3.11, 3.12, 3.13, 3.14 and 3.15. For French, Spanish, Hindi, Italian and Portuguese, one sentence each was compared. Japanese, Korean, Chinese, Vietnamese and Hebrew were not tested here. The `he` extra cannot be installed at the moment, here or in the original: its dependency, `mishkal-hebrew`, is no longer on PyPI.
 
 **Install.**
 ```sh
