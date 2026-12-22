@@ -1,3 +1,4 @@
+# Changed in the misaki-ng fork (2026): FallbackNetwork imports torch and transformers itself; G2P takes `nlp`.
 from . import data
 from .token import MToken
 from dataclasses import dataclass, replace
@@ -9,8 +10,6 @@ import numpy as np
 import re
 import spacy
 import unicodedata
-from transformers import BartForConditionalGeneration
-import torch
 
 def merge_tokens(tokens: List[MToken], unk: Optional[str] = None) -> MToken:
     stress = {tk._.stress for tk in tokens if tk._.stress is not None}
@@ -496,6 +495,10 @@ class Lexicon:
 
 class FallbackNetwork:
     def __init__(self, british):
+        # imported here: only this fallback needs them, the rest of the module runs without PyTorch
+        import torch
+        from transformers import BartForConditionalGeneration
+        self.torch = torch
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.model = BartForConditionalGeneration.from_pretrained(
             "PeterReid/graphemes_to_phonemes_en_" + ("gb" if british else "us"))
@@ -511,25 +514,30 @@ class FallbackNetwork:
         return "".join([self.token_to_phoneme.get(t, '') for t in tokens if t > 3])
 
     def __call__(self, input_token):
-        input_ids = torch.tensor([self.graphemes_to_tokens(input_token.text)], device = self.device)
+        input_ids = self.torch.tensor([self.graphemes_to_tokens(input_token.text)], device = self.device)
 
-        with torch.no_grad():
+        with self.torch.no_grad():
             generated_ids = self.model.generate(input_ids = input_ids)
         output_text = self.tokens_to_phonemes(generated_ids[0].tolist())
         return (output_text, 1)
 
 class G2P:
-    def __init__(self, version=None, trf=False, british=False, fallback=None, unk='❓'):
+    def __init__(self, version=None, trf=False, british=False, fallback=None, unk='❓', nlp=None):
+        # nlp: a callable that cuts and tags a text as a spaCy pipeline does; None loads en_core_web_sm (or _trf)
         self.version = version
         self.british = british
+        self.nlp = G2P.load_nlp(trf) if nlp is None else nlp
+        self.lexicon = Lexicon(british)
+        self.fallback = fallback if fallback else FallbackNetwork(british)
+        self.unk = unk
+
+    @staticmethod
+    def load_nlp(trf=False):
         name = f"en_core_web_{'trf' if trf else 'sm'}"
         if not spacy.util.is_package(name):
             spacy.cli.download(name)
         components = ['transformer' if trf else 'tok2vec', 'tagger']
-        self.nlp = spacy.load(name, enable=components)
-        self.lexicon = Lexicon(british)
-        self.fallback = fallback if fallback else FallbackNetwork(british)
-        self.unk = unk
+        return spacy.load(name, enable=components)
 
     @staticmethod
     def preprocess(text):

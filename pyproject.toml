@@ -1,21 +1,33 @@
 [tool.hatch.metadata]
 allow-direct-references = true
 
+[tool.hatch.build.targets.wheel]
+packages = ["misaki"]
+
 [project]
-name = "misaki"
-version = "0.9.4"
-description = "G2P engine for TTS"
+name = "misaki-ng"
+version = "0.9.4.post1"
+description = "G2P engine for TTS: a fork of hexgrad/misaki for Python 3.10 to 3.15"
 readme = "README.md"
 authors = [
     { name = "hexgrad", email = "hello@hexgrad.com" }
 ]
+maintainers = [
+    { name = "Hocine Benkelaya" }
+]
 license = { file = "LICENSE" }
 classifiers = [
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "License :: OSI Approved :: Apache Software License",
     "Operating System :: OS Independent",
 ]
-requires-python = ">=3.8, <3.14"
+requires-python = ">=3.10, <3.16"
 dependencies = [
     "addict",
     "pip>=25.0.1", 
@@ -24,12 +36,18 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-en = ["num2words", "spacy", "spacy-curated-transformers", "phonemizer-fork", "espeakng-loader", "torch", "transformers"]
+en = ["num2words", "spacy", "spacy-curated-transformers; python_version < '3.13'", "phonemizer-fork", "espeakng-loader", "torch", "transformers"]
+# English without PyTorch: G2P(trf=False, fallback=espeak.EspeakFallback(...))
+en-core = ["num2words", "spacy", "phonemizer-fork", "espeakng-loader"]
 ja = ["fugashi", "jaconv", "mojimoji", "unidic", "pyopenjtalk"]
 ko = ["jamo", "nltk"]
 zh = ["jieba", "ordered-set", "pypinyin", "cn2an", "pypinyin-dict"]
 vi = ["num2words", "spacy", "spacy-curated-transformers", "underthesea"]
 he = ["mishkal-hebrew>=0.3.2"]
+
+[project.urls]
+Homepage = "https://github.com/benkelaya/misaki"
+Original = "https://github.com/hexgrad/misaki"
 
 [build-system]
 requires = ["hatchling"]

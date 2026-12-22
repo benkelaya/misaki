@@ -1,3 +1,37 @@
+# misaki-ng
+
+A fork of [hexgrad/misaki](https://github.com/hexgrad/misaki), the G2P engine written by [hexgrad](https://github.com/hexgrad) and its contributors for the [Kokoro](https://github.com/hexgrad/kokoro) models. The work is theirs, and we thank them for it. If the original serves you, use the original.
+
+**Why this fork.** The misaki published on PyPI (0.9.4) installs up to Python 3.12. The original repository accepts 3.13 but has not been released since. This fork makes the English path installable from Python 3.10 to 3.15.
+
+**What changes.**
+- Python 3.10 to 3.15 are accepted. From 3.13 on, the `en` extra leaves out `spacy-curated-transformers`: it holds back the version of thinc, and pip then falls on a spaCy without wheels for these Pythons. Only `trf=True` needs it.
+- `import misaki.en` no longer imports PyTorch and Transformers: the neural fallback imports them when it is created. A new extra, `en-core`, installs English without them.
+- `en.G2P` takes an optional `nlp`, a callable that cuts and tags the text in place of the spaCy model it loads otherwise.
+
+Everything else is the original's `main` branch, and the package is still imported as `misaki`: install this one or the original, not both. As in that branch, `G2P` with no `fallback` downloads and runs a small neural network for words outside the dictionary; release 0.9.4 gave them no phonemes.
+
+**Same phonemes.** With the eSpeak fallback, 5,013 English texts (sentences, numbers, prices, dates and 20,000 dictionary words) read in both accents give the same phonemes as misaki 0.9.4 on Python 3.10, 3.11, 3.12, 3.13, 3.14 and 3.15. For French, Spanish, Hindi, Italian and Portuguese, one sentence each was compared. Japanese, Korean, Chinese, Vietnamese and Hebrew were not tested here.
+
+**Install.**
+```sh
+pip install "misaki-ng[en-core]"   # English without PyTorch
+pip install "misaki-ng[en]"        # English with every option of the original
+```
+```py
+from misaki import en, espeak
+
+g2p = en.G2P(british=False, fallback=espeak.EspeakFallback(british=False))
+phonemes, tokens = g2p("Misaki turns a text into phonemes.")
+```
+The spaCy model `en_core_web_sm` is downloaded at the first use if it is absent, as in the original.
+
+**License.** Apache-2.0, as the original. The eSpeak fallback calls `phonemizer-fork` and eSpeak NG, which are separate packages under GPL-3.0.
+
+The original README follows.
+
+---
+
 # misaki
 Misaki is a G2P engine designed for [Kokoro](https://github.com/hexgrad/kokoro) models.
 
